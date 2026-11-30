@@ -27,6 +27,7 @@ interface Acquisition {
 	id: string;
 	acquiree_name?: string | null;
 	acquirer_name?: string | null;
+	on_atlas?: boolean;
 	acquisition_year?: number | null;
 	amount_usd?: string | null;
 	acquisition_type?: string | null;
@@ -214,7 +215,7 @@ export function AcquisitionsView({ embedded = false }: { embedded?: boolean }) {
 							{rows.map((a) => (
 								<tr key={a.id}>
 									{sel.cell(a.id)}
-									<td>{a.acquiree_name ?? '—'}</td>
+									<td>{a.acquiree_name ?? '—'}{a.on_atlas === false && <span className="tag neg" style={{ marginLeft: 6 }} title="Neither side is linked to a sportstech company, so Atlas doesn't show this deal. Link a sportstech company to show it.">Hidden on Atlas</span>}</td>
 									<td>{a.acquirer_name ?? '—'}</td>
 									<td className="num">{a.acquisition_year ?? '—'}</td>
 									<td className="num">{fmtAmount(a.amount_usd)}</td>

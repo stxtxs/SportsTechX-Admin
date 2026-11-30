@@ -43,7 +43,7 @@ const secs = (n: number | null): string => {
 };
 const when = (v: string | null): string => (v ? new Date(v).toLocaleString() : '—');
 
-type EndpointKey = 'apolloBatch' | 'attioSync' | 'recommendations' | 'apolloEnrich' | 'digestEmail' | 'slackDigest' | 'sweepStuck' | 'embedReports' | 'companySignals';
+type EndpointKey = 'apolloBatch' | 'attioSync' | 'recommendations' | 'apolloEnrich' | 'slackDigest' | 'sweepStuck' | 'embedReports' | 'companySignals';
 
 const ENDPOINTS: Array<{ key: EndpointKey; label: string; desc: string; path: string; needsId?: boolean }> = [
 	{
@@ -70,12 +70,6 @@ const ENDPOINTS: Array<{ key: EndpointKey; label: string; desc: string; path: st
 		label: 'Recompute recommendations',
 		desc: 'Re-score the recommendation engine immediately.',
 		path: '/api/admin/jobs/recommendations/score',
-	},
-	{
-		key: 'digestEmail',
-		label: 'Send digest emails',
-		desc: 'Run the digest-email job now (otherwise daily at 09:00 UTC).',
-		path: '/api/admin/jobs/digest-email',
 	},
 	{
 		key: 'slackDigest',

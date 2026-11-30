@@ -728,8 +728,8 @@ function fmtStagedAmount(v: string): string {
 
 const editorBox: CSSProperties = { border: '1px solid var(--border)', borderRadius: 8, padding: 12, display: 'grid', gap: 12, background: 'var(--bg-2)' };
 
-interface PartyForm { is_sportstech: boolean; sector_id: string; business_model: string; hq: LocationValue; sport_ids: string[] }
-const emptyParty = (): PartyForm => ({ is_sportstech: false, sector_id: '', business_model: '', hq: { ...EMPTY_LOCATION }, sport_ids: [] });
+interface PartyForm { sector_id: string; business_model: string; hq: LocationValue; sport_ids: string[] }
+const emptyParty = (): PartyForm => ({ sector_id: '', business_model: '', hq: { ...EMPTY_LOCATION }, sport_ids: [] });
 
 function StagedFundingTab({ drafts, onChange }: { drafts: StagedDeal[]; onChange: (d: StagedDeal[]) => void }) {
 	const [open, setOpen] = useState(false);
@@ -889,7 +889,6 @@ function InlineMaEditor({ onStage, onCancel }: { onStage: (a: StagedAcq) => void
 			source_url: sourceUrl.trim() || undefined,
 			[`${opposite}_company_id`]: cpId || undefined,
 			[`${opposite}_name`]: !cpId && cpName.trim() ? cpName.trim() : undefined,
-			[`${opposite}_is_sportstech`]: party.is_sportstech,
 			[`${opposite}_sector_id`]: party.sector_id || undefined,
 			[`${opposite}_business_model`]: party.business_model || undefined,
 			[`${opposite}_hq_country`]: party.hq.country.trim() || undefined,
@@ -943,9 +942,6 @@ function InlineMaEditor({ onStage, onCancel }: { onStage: (a: StagedAcq) => void
 			) : (
 				<div style={{ fontSize: 12.5, color: 'var(--fg-muted)' }}>Counterparty sector, business model, location and sports are taken from the linked company.</div>
 			)}
-			<label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 13 }}>
-				<input type="checkbox" checked={party.is_sportstech} onChange={(e) => setParty((p) => ({ ...p, is_sportstech: e.target.checked }))} /> Counterparty is SportsTech <span style={{ color: 'var(--fg-muted)' }}>— tick if the other party operates in sports-tech</span>
-			</label>
 			<div style={{ borderTop: '1px solid var(--border)', paddingTop: 12, display: 'grid', gap: 12 }}>
 				<div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
 					<Field label="Acquisition date *" hint="required — sets the year, sort order and the FX rate used to convert the amount to USD"><input className="search-input" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>

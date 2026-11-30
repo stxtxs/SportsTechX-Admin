@@ -239,7 +239,7 @@ export function AcquisitionsView({ embedded = false }: { embedded?: boolean }) {
 }
 
 interface PartyForm {
-	is_sportstech: boolean; sector_id: string; business_model: string; hq: LocationValue; sport_ids: string[];
+	sector_id: string; business_model: string; hq: LocationValue; sport_ids: string[];
 }
 /**
  * Role-based shape (mirrors the old IH wizard + the staged InlineMaEditor): the
@@ -258,9 +258,9 @@ interface AcqForm {
 	counterparty: PartyForm;
 	acquisition_date: string; amount: string; currency_code: string; acquisition_type: string; source_url: string;
 }
-const emptyParty = (): PartyForm => ({ is_sportstech: false, sector_id: '', business_model: '', hq: { ...EMPTY_LOCATION }, sport_ids: [] });
+const emptyParty = (): PartyForm => ({ sector_id: '', business_model: '', hq: { ...EMPTY_LOCATION }, sport_ids: [] });
 const EMPTY_ACQ: AcqForm = {
-	role: 'acquiree', subject_company_id: '', subject_name: '', subject: { ...emptyParty(), is_sportstech: true },
+	role: 'acquiree', subject_company_id: '', subject_name: '', subject: emptyParty(),
 	counterparty_company_id: '', counterparty_name: '', counterparty: emptyParty(),
 	acquisition_date: '', amount: '', currency_code: '', acquisition_type: 'acquisition', source_url: '',
 };
@@ -270,7 +270,6 @@ interface AcqEdit {
 	acquiree_name_snapshot?: string | null; acquirer_name_snapshot?: string | null;
 	acquisition_date?: string | null; amount?: string | null; amount_usd?: string | null; currency_code?: string | null;
 	acquisition_type?: string | null; source_url?: string | null;
-	acquiree_is_sportstech?: boolean | null; acquirer_is_sportstech?: boolean | null;
 	acquiree_sector_id?: string | null; acquirer_sector_id?: string | null;
 	acquiree_business_model?: string | null; acquirer_business_model?: string | null;
 	acquiree_hq_country?: string | null; acquiree_hq_city?: string | null; acquiree_hq_continent?: string | null; acquiree_hq_region?: string | null; acquiree_hq_state?: string | null;
@@ -280,11 +279,11 @@ interface AcqEdit {
 
 function toAcqForm(h: AcqEdit): AcqForm {
 	const acquireeParty: PartyForm = {
-		is_sportstech: !!h.acquiree_is_sportstech, sector_id: h.acquiree_sector_id ?? '', business_model: h.acquiree_business_model ?? '',
+		sector_id: h.acquiree_sector_id ?? '', business_model: h.acquiree_business_model ?? '',
 		hq: { country: h.acquiree_hq_country ?? '', city: h.acquiree_hq_city ?? '', continent: h.acquiree_hq_continent ?? '', region: h.acquiree_hq_region ?? '', state: h.acquiree_hq_state ?? '' }, sport_ids: h.acquiree_sport_ids ?? [],
 	};
 	const acquirerParty: PartyForm = {
-		is_sportstech: !!h.acquirer_is_sportstech, sector_id: h.acquirer_sector_id ?? '', business_model: h.acquirer_business_model ?? '',
+		sector_id: h.acquirer_sector_id ?? '', business_model: h.acquirer_business_model ?? '',
 		hq: { country: h.acquirer_hq_country ?? '', city: h.acquirer_hq_city ?? '', continent: h.acquirer_hq_continent ?? '', region: h.acquirer_hq_region ?? '', state: h.acquirer_hq_state ?? '' }, sport_ids: h.acquirer_sport_ids ?? [],
 	};
 	// Subject = whichever side is a catalog company (prefer the acquiree); the
@@ -366,7 +365,6 @@ function AcquisitionForm({ id, initial, onClose, onSaved, lockedSubject = false 
 	const partyBody = (prefix: 'acquiree' | 'acquirer', p: PartyForm, companyId: string, name: string): Record<string, unknown> => ({
 		[`${prefix}_company_id`]: companyId || undefined,
 		[`${prefix}_name`]: !companyId && name.trim() ? name.trim() : undefined,
-		[`${prefix}_is_sportstech`]: p.is_sportstech,
 		[`${prefix}_sector_id`]: p.sector_id || blank,
 		[`${prefix}_business_model`]: p.business_model || blank,
 		[`${prefix}_hq_country`]: p.hq.country.trim() || blank,
@@ -446,11 +444,6 @@ function AcquisitionForm({ id, initial, onClose, onSaved, lockedSubject = false 
 						<Field label="Counterparty sports"><SportsPicker value={form.counterparty.sport_ids} onChange={(v) => setParty('counterparty', { sport_ids: v })} /></Field>
 					</>
 				)}
-
-				<div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', fontSize: 13 }}>
-					<label style={{ display: 'flex', gap: 6, alignItems: 'center' }}><input type="checkbox" checked={form.subject.is_sportstech} onChange={(e) => setParty('subject', { is_sportstech: e.target.checked })} /> This company is SportsTech</label>
-					<label style={{ display: 'flex', gap: 6, alignItems: 'center' }}><input type="checkbox" checked={form.counterparty.is_sportstech} onChange={(e) => setParty('counterparty', { is_sportstech: e.target.checked })} /> Counterparty is SportsTech</label>
-				</div>
 
 				{/* Deal info */}
 				<div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>

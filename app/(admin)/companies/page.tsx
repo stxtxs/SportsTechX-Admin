@@ -488,8 +488,8 @@ function CompanyMaTab({ companyId }: { companyId: string }) {
 	const { mutate } = useSWRConfig();
 	const ask = useConfirm();
 	type Row = { id: string; acquiree_name?: string | null; acquirer_name?: string | null; acquiree_company_id?: string | null; acquisition_year?: number | null; acquisition_type?: string | null };
-	const asTarget = useSWR<{ data: Row[] }>(['/api/acquisitions', { acquiree_company_id: companyId, limit: 50 }], { dedupingInterval: 15_000 });
-	const asBuyer = useSWR<{ data: Row[] }>(['/api/acquisitions', { acquirer_company_id: companyId, limit: 50 }], { dedupingInterval: 15_000 });
+	const asTarget = useSWR<{ data: Row[] }>(['/api/acquisitions', { acquiree_company_id: companyId, limit: 50, include_hidden: 'true' }], { dedupingInterval: 15_000 });
+	const asBuyer = useSWR<{ data: Row[] }>(['/api/acquisitions', { acquirer_company_id: companyId, limit: 50, include_hidden: 'true' }], { dedupingInterval: 15_000 });
 	const [modal, setModal] = useState<{ id: string | null } | null>(null);
 	const refresh = () => mutate((k) => Array.isArray(k) && k[0] === '/api/acquisitions');
 	const seen = new Set<string>();

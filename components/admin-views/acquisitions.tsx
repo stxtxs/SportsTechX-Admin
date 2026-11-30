@@ -95,7 +95,7 @@ export function AcquisitionsView({ embedded = false }: { embedded?: boolean }) {
 			acquirer_business_model: buyerModel || undefined, acquirer_country: buyerCountry || undefined,
 			acquirer_continent: buyerContinent || undefined, acquirer_is_sportstech: buyerStech || undefined,
 			from: from || undefined, to: to || undefined,
-			page, limit: 30, sort,
+			page, limit: 30, sort, include_hidden: 'true',
 		}],
 		{ dedupingInterval: 30_000 },
 	);

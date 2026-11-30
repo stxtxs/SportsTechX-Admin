@@ -2,7 +2,7 @@ import {
 	LayoutDashboard, Briefcase, Users, FilePlus, FileText, Layers, Activity, ShoppingCart, CreditCard, ToggleLeft,
 	Banknote, Sparkles, Tag, BookOpen, Gauge, Receipt, Package, Handshake, Download, Coins, Newspaper, Undo2,
 	Images, Rocket, CalendarClock, SlidersHorizontal, ShieldCheck, DatabaseZap, Mail, Pin, Award, History,
-	Vote, Workflow, GraduationCap, MessageSquareWarning,
+	Vote, Workflow, GraduationCap, MessageSquareWarning, HeartPulse,
 } from 'lucide-react';
 
 export type IconType = typeof LayoutDashboard;
@@ -51,6 +51,7 @@ export const NAV_GROUPS: NavGroup[] = [
 		{ label: 'Billing tools', href: '/billing', Icon: CreditCard, keywords: 'trial comp credits grant access' },
 		{ label: 'Plans', href: '/subscription-plans', Icon: Tag, keywords: 'subscriptions pricing tiers' },
 		{ label: 'Credit packs', href: '/credit-packs', Icon: Package, keywords: 'top up' },
+		{ label: 'Playmakers renewals', href: '/playmakers', Icon: HeartPulse, keywords: 'members network renewal health notion founders' },
 	] },
 	{ id: 'insights', label: 'Insights', items: [
 		{ label: 'Activity analytics', href: '/analytics', Icon: Activity, keywords: 'active users events' },

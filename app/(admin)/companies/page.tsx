@@ -487,7 +487,7 @@ function CompanyFundingTab({ companyId }: { companyId: string }) {
 function CompanyMaTab({ companyId }: { companyId: string }) {
 	const { mutate } = useSWRConfig();
 	const ask = useConfirm();
-	type Row = { id: string; acquiree_name?: string | null; acquirer_name?: string | null; acquiree_company_id?: string | null; acquisition_year?: number | null; acquisition_type?: string | null };
+	type Row = { id: string; on_atlas?: boolean; acquiree_name?: string | null; acquirer_name?: string | null; acquiree_company_id?: string | null; acquisition_year?: number | null; acquisition_type?: string | null };
 	const asTarget = useSWR<{ data: Row[] }>(['/api/acquisitions', { acquiree_company_id: companyId, limit: 50, include_hidden: 'true' }], { dedupingInterval: 15_000 });
 	const asBuyer = useSWR<{ data: Row[] }>(['/api/acquisitions', { acquirer_company_id: companyId, limit: 50, include_hidden: 'true' }], { dedupingInterval: 15_000 });
 	const [modal, setModal] = useState<{ id: string | null } | null>(null);
@@ -511,7 +511,7 @@ function CompanyMaTab({ companyId }: { companyId: string }) {
 						{rows.map((a) => (
 							<tr key={a.id}>
 								<td>{a.acquiree_company_id === companyId ? 'Target' : 'Acquirer'}</td>
-								<td>{a.acquiree_name ?? '—'}</td>
+								<td>{a.acquiree_name ?? '—'}{a.on_atlas === false && <span className="tag neg" style={{ marginLeft: 6 }} title="Neither side is linked to a sportstech company, so Atlas doesn't show this deal. Link a sportstech company to show it.">Hidden on Atlas</span>}</td>
 								<td>{a.acquirer_name ?? '—'}</td>
 								<td className="num">{a.acquisition_year ?? '—'}</td>
 								<td style={{ textAlign: 'right', display: 'flex', gap: 6, justifyContent: 'flex-end' }}>

@@ -381,7 +381,9 @@ export function Gster26Editor({ reportId, slug, template, saved, lockable, previ
 	const save = async () => {
 		setSaving(true);
 		try {
-			await api('PATCH', `/api/admin/reports/${reportId}`, { content: draft });
+			// `base_content`: the text this editor opened with. The server refuses the save if someone
+			// else has saved different text since, rather than this save silently erasing theirs.
+			await api('PATCH', `/api/admin/reports/${reportId}`, { content: draft, base_content: saved ?? null });
 			toast.success('Saved — live on the report');
 			onSaved();
 		} catch (e) { toast.error((e as Error).message); }

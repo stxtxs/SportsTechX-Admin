@@ -73,7 +73,7 @@ export default function SystemSettingsPage() {
 					>
 						While this is on, the app sends <strong>only</strong> sign-up confirmation, password
 						reset, magic-link login, email-change confirmation and support requests. All
-						notifications, saved-search digests and trial / report alerts are held — use this
+						notification emails (where an in-app notice failed) and trial / report alerts are held — use this
 						before launch so test users stop receiving mail. Turn it off to resume everything.
 					</Row>
 				</Section>

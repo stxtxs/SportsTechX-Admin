@@ -69,6 +69,7 @@ export const GSTVCR26_PARTS: { id: string; label: string; hint: string; anchor: 
 	{ id: 'data', label: 'Data in Full', hint: 'The section heading, tab names, chart titles, captions and labels. The figures come from the deal data.', anchor: '#dealflow', keys: ['dataHeader'] },
 	{ id: 'trends', label: 'Trends', hint: 'The section heading and the three trend articles.', anchor: '#trends', keys: ['trendsHeader', 'trendDeepDives'] },
 	{ id: 'trend-extras', label: 'Trends · Raise / Scout extras', hint: 'Per trend: the deals behind it, companies to watch, what it means and the risks. Explore readers see a “Raise or Scout” card instead.', anchor: '#trends', keys: ['trendExtras'] },
+	{ id: 'gate-messages', label: 'Raise / Scout lock messages', hint: 'What Explore readers read on each locked card (round-size bands, sector detail, top 11–20, M&A 11–20, trend extras, unicorn detail).', anchor: '#dealflow', keys: ['gateMessages'] },
 	{ id: 'unicorns', label: 'Unicorns', hint: 'The unicorns section’s heading and copy. The list itself comes from the data.', anchor: '#unicorns', keys: ['unicornsHeader'] },
 	{ id: 'peakconf', label: 'PEAKCONF feature', hint: 'The PEAKCONF partner one-pager: copy, figures, the three audiences with quotes, the organisations and the discount call to action.', anchor: '#partner-peakconf', keys: ['peakConf'] },
 	{ id: 'gp-bullhound', label: 'GP Bullhound feature', hint: 'The partner feature. {{EUR 78 2025}} turns a euro amount into dollars at that year’s rate.', anchor: '#partner-gp-bullhound', keys: ['gpBullhound'] },

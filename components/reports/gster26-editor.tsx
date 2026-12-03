@@ -73,7 +73,7 @@ export const GSTVCR26_PARTS: { id: string; label: string; hint: string; anchor: 
 	{ id: 'peakconf', label: 'PEAKCONF feature', hint: 'The PEAKCONF partner one-pager: copy, figures, the three audiences with quotes, the organisations and the discount call to action.', anchor: '#partner-peakconf', keys: ['peakConf'] },
 	{ id: 'gp-bullhound', label: 'GP Bullhound feature', hint: 'The partner feature. {{EUR 78 2025}} turns a euro amount into dollars at that year’s rate.', anchor: '#partner-gp-bullhound', keys: ['gpBullhound'] },
 	{ id: 'ecomap', label: 'Ecosystem map', hint: 'The map’s eyebrow, title and intro. Leave the intro empty to use the automatic counts.', anchor: '#ecomap', keys: ['ecomap'] },
-	{ id: 'end', label: 'Methodology & credits', hint: 'The methodology note and the imprint at the foot of the report.', anchor: '#methodology', keys: ['methodology', 'credits'] },
+	{ id: 'end', label: 'Closing, methodology & credits', hint: 'The closing quote, the methodology note and the imprint at the foot of the report.', anchor: '#methodology', keys: ['closing', 'methodology', 'credits'] },
 ];
 
 /** The VC Deal Sourcing Benchmark: its whole published document, block by block. */

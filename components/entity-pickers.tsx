@@ -632,7 +632,18 @@ export function AddNonSportstechCompany({ seed, onCreated }: {
 	onCreated: (id: string) => void;
 }) {
 	const [open, setOpen] = useState(false);
+	// Already in the database (any status)? Offer linking it rather than creating a duplicate.
+	const name = useDebounced(seed.name.trim(), 300);
+	const { data } = useSWR<{ data: CompanyHit[] }>(name.length >= 2 ? ['/api/companies', { q: name, limit: 12, include_hidden: 'true' }] : null, { dedupingInterval: 30_000 });
+	const existing = data?.data?.find((h) => nameKey(h.name) === nameKey(seed.name));
 	if (!seed.name.trim()) return null;
+	if (existing) {
+		return (
+			<button type="button" className="btn ghost" style={{ justifySelf: 'start' }} onClick={() => onCreated(existing.id)}>
+				<Plus size={12} /> &ldquo;{existing.name}&rdquo; is already in the database{existing.status === 'not_sportstech' ? ' (not sportstech)' : ''} — link it
+			</button>
+		);
+	}
 	return (
 		<>
 			<button type="button" className="btn ghost" style={{ justifySelf: 'start' }} onClick={() => setOpen(true)}>

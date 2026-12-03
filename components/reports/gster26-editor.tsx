@@ -63,6 +63,18 @@ export const FTABR26_PARTS: { id: string; label: string; hint: string; anchor: s
 	{ id: 'page-words', label: 'Page words & print', hint: 'Navigation labels, the PDF link, the six summary cards, sector names and colours, the imprint (credits), all the copy of the print / PDF layout, and the share card shown when the link is posted (title, description, 1200×630 image).', anchor: '#stx-hero', keys: ['pageLabels', 'pageSummary', 'pageSectors', 'credits', 'pagePrint', 'share'] },
 ];
 
+/** The VC Report 2026 (moved from code to the database 3 Dec 2026). Trend extras are always Raise / Scout. */
+export const GSTVCR26_PARTS: { id: string; label: string; hint: string; anchor: string; keys: string[] }[] = [
+	{ id: 'hero', label: 'Header, hero & about', hint: 'Top navigation labels, the hero title, intro and headline figures, and the “about this report” block under it.', anchor: '#stx-hero', keys: ['nav', 'hero', 'about'] },
+	{ id: 'data', label: 'Data in Full', hint: 'The section heading, tab names, chart titles, captions and labels. The figures come from the deal data.', anchor: '#dealflow', keys: ['dataHeader'] },
+	{ id: 'trends', label: 'Trends', hint: 'The section heading and the three trend articles.', anchor: '#trends', keys: ['trendsHeader', 'trendDeepDives'] },
+	{ id: 'trend-extras', label: 'Trends · Raise / Scout extras', hint: 'Per trend: the deals behind it, companies to watch, what it means and the risks. Explore readers see a “Raise or Scout” card instead.', anchor: '#trends', keys: ['trendExtras'] },
+	{ id: 'unicorns', label: 'Unicorns', hint: 'The unicorns section’s heading and copy. The list itself comes from the data.', anchor: '#unicorns', keys: ['unicornsHeader'] },
+	{ id: 'gp-bullhound', label: 'GP Bullhound feature', hint: 'The partner feature. {{EUR 78 2025}} turns a euro amount into dollars at that year’s rate.', anchor: '#partner-gp-bullhound', keys: ['gpBullhound'] },
+	{ id: 'ecomap', label: 'Ecosystem map', hint: 'The map’s eyebrow, title and intro. Leave the intro empty to use the automatic counts.', anchor: '#ecomap', keys: ['ecomap'] },
+	{ id: 'end', label: 'Methodology & credits', hint: 'The methodology note and the imprint at the foot of the report.', anchor: '#methodology', keys: ['methodology', 'credits'] },
+];
+
 /** The VC Deal Sourcing Benchmark: its whole published document, block by block. */
 export const BENCHMARK26_PARTS: { id: string; label: string; hint: string; anchor: string; keys: string[] }[] = [
 	{ id: 'meta', label: 'Cover & facts', hint: 'Title, subtitle, edition, dates and the counts shown on the cover and in charts.', anchor: '#why-now', keys: ['meta'] },
@@ -80,7 +92,7 @@ export const METHODOLOGY_PARTS: { id: string; label: string; hint: string; ancho
 ];
 
 /** The report templates this editor serves, by reports.template. */
-export const CUSTOM_REPORT_PARTS: Record<string, typeof GSTER26_PARTS> = { gster26: GSTER26_PARTS, ftabr26: FTABR26_PARTS, benchmark26: BENCHMARK26_PARTS, methodology: METHODOLOGY_PARTS };
+export const CUSTOM_REPORT_PARTS: Record<string, typeof GSTER26_PARTS> = { gster26: GSTER26_PARTS, ftabr26: FTABR26_PARTS, gstvcr26: GSTVCR26_PARTS, benchmark26: BENCHMARK26_PARTS, methodology: METHODOLOGY_PARTS };
 
 /** The report being edited — image uploads go to its own folder. */
 const SlugContext = createContext('gster26');
@@ -215,11 +227,13 @@ function ListField({ name, value, like, onChange, depth }: { name: string; value
 const ORDER_LABELS: Record<string, Record<string, string>> = {
 	gster26: { trends: 'Trends', peak: 'PEAK 2026', innovators: 'Innovators', startups: 'Startups to Watch', ecomap: 'Ecosystem map', ngsc: 'NGSC', data: 'Data in Full' },
 	ftabr26: { trends: 'Insights & FIFA WC26 Recap', featured: 'Featured company', innovators: 'Innovators', startups: 'Startups to Watch', ecomap: 'Ecosystem', soccerment: 'Soccerment feature', partners: 'Partner spotlights', data: 'Data in Full', methodology: 'Methodology note', credits: 'Credits (imprint)' },
+	gstvcr26: { data: 'Data in Full', trends: 'Trends', unicorns: 'Unicorns', gpBullhound: 'GP Bullhound feature', ecomap: 'Ecosystem map' },
 	benchmark26: { 'why-now': 'Why now', 'deal-sourcing-reality': 'Deal sources', 'sourcing-process': 'Process', 'outbound-and-tools': 'Outbound', closing: 'Implications', method: 'Method' },
 };
 const ORDER_NOTE: Record<string, string> = {
 	gster26: 'The hero stays first and the closing quote last.',
 	ftabr26: 'The hero stays first and the footer last.',
+	gstvcr26: 'The hero stays first; methodology and credits stay last.',
 	benchmark26: 'The cover stays first. Section numbers and the header links follow this order.',
 };
 /** Each part → the page block it sits in; '' = pinned (hero / cover / closing quote); '*' = the
@@ -228,6 +242,7 @@ const ORDER_NOTE: Record<string, string> = {
 const BLOCK_OF: Record<string, Record<string, string>> = {
 	gster26: { hero: '', trends: 'trends', 'trend-ma': 'trends', 'trend-running': 'trends', 'trend-dtc': 'trends', 'deep-dives': 'trends', 'trends-words': 'trends', peak: 'peak', innovators: 'innovators', startups: 'startups', ecomap: 'ecomap', ngsc: 'ngsc', data: 'data', closing: '', 'page-words': '' },
 	ftabr26: { hero: '', insights: 'trends', worldcup: 'trends', featured: 'featured', innovators: 'innovators', startups: 'startups', soccerment: 'soccerment', ecosystem: 'ecomap', partners: 'partners', data: 'data', 'page-words': '' },
+	gstvcr26: { hero: '', data: 'data', trends: 'trends', 'trend-extras': 'trends', unicorns: 'unicorns', 'gp-bullhound': 'gpBullhound', ecomap: 'ecomap', end: '' },
 	benchmark26: { meta: '', intro: 'why-now', sections: '*', closing: 'closing', method: 'method', ui: '', personal: '' },
 	methodology: { note: '' },
 };

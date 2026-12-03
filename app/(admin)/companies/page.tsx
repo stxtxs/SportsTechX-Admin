@@ -923,7 +923,7 @@ function InlineMaEditor({ onStage, onCancel }: { onStage: (a: StagedAcq) => void
 				</div>
 			</div>
 			<Field label={cpLabel} hint="search the catalog to auto-fill, or type a name">
-				<CompanySelectOne value={cpId} onChange={pickCounterparty} placeholder={`Search the ${opposite}…`} />
+				<CompanySelectOne value={cpId} onChange={pickCounterparty} placeholder={`Search the ${opposite}…`} nonSportstech />
 			</Field>
 			{!cpId && (
 				<Field label="…or counterparty name (free text)"><input className="search-input" value={cpName} onChange={(e) => setCpName(e.target.value)} placeholder="Name of the other company" /></Field>

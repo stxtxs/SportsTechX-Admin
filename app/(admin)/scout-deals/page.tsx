@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import useSWR from 'swr';
 import { toast } from 'sonner';
-import { RefreshCw, Star, ShieldAlert, Building2, Download, Send } from 'lucide-react';
+import { RefreshCw, Star, ShieldAlert, Building2, Download } from 'lucide-react';
 import { downloadCsv } from '@/components/csv-import';
 import { api } from '@/lib/api';
 import { Select } from '@/components/select';
@@ -48,6 +48,8 @@ const statusChip: Record<string, string> = {
 interface DealRow {
 	id: string;
 	source: string;
+	/** Automatic listing of an actively raising company; its status follows the company's switch. */
+	from_company: boolean;
 	status: string;
 	company_name: string | null;
 	company_website: string | null;
@@ -177,7 +179,6 @@ export default function ScoutDealsPage() {
 	const rows = list.data?.data ?? [];
 
 	const refresh = () => { void list.mutate(); void stats.mutate(); };
-	const [raising, setRaising] = useState(false);
 	const [exporting, setExporting] = useState(false);
 	/** Every submission in the current filters, with review dates and notes (11.6). */
 	const exportCsv = async () => {
@@ -208,12 +209,10 @@ export default function ScoutDealsPage() {
 				title="Deal Flow"
 				subtitle="Raises shared with the Investor Circle. This is an eligibility check — that the round is real and the founder consented — not due diligence or an endorsement."
 				action={<div style={{ display: 'flex', gap: 8 }}>
-					<button className="btn ghost" onClick={() => setRaising((v) => !v)}><Send size={12} /> Raising companies</button>
 					<button className="btn ghost" disabled={exporting} onClick={() => void exportCsv()}><Download size={12} /> {exporting ? 'Exporting…' : 'Export CSV'}</button>
 					<button className="btn ghost" onClick={refresh}><RefreshCw size={12} /> Refresh</button>
 				</div>}
 			/>
-			{raising && <RaisingCompanies onChanged={refresh} />}
 
 			<StatsPanel title="Queue">
 				<StatStrip cols={5}>
@@ -294,10 +293,10 @@ export default function ScoutDealsPage() {
 										</div>
 									</td>
 									<td style={{ fontSize: 12 }}>
-										{r.source === 'verified_raise' ? <Tag variant="pos">Verified raise</Tag> : <Tag>From the Circle</Tag>}
+										{r.from_company ? <Tag variant="pos">Actively raising</Tag> : r.source === 'verified_raise' ? <Tag variant="pos">Verified raise</Tag> : <Tag>From the Circle</Tag>}
 									</td>
 									<td>
-										<div style={{ fontSize: 12 }}>{r.submitter_fund ?? (r.source === 'verified_raise' ? 'Founder opt-in' : '—')}</div>
+										<div style={{ fontSize: 12 }}>{r.submitter_fund ?? (r.from_company ? 'Company switch' : r.source === 'verified_raise' ? 'Founder opt-in' : '—')}</div>
 										<div style={{ fontSize: 11, color: 'var(--fg-muted)' }}>
 											{r.submitter_email ?? ''}
 											{r.submitter_anonymous && <> · <Tag variant="pill">submitter hidden</Tag></>}
@@ -483,6 +482,7 @@ function ReviewModal({ id, onClose, onSaved, onChanged, ask }: {
 						onChange={setNext}
 						ariaLabel="Status"
 						width={190}
+						disabled={!!d?.from_company}
 						// Admins can't move a deal TO draft (that's the submitter's state); a draft deal still shows it.
 						// A listing SportsTechX started waits for the founder: until they confirm it can only be closed.
 						options={DEAL_STATUSES.filter((s) => (current === 'draft' && !d?.founder_consent ? s === 'draft' || s === 'closed' : s !== 'draft' || current === 'draft')).map((s) => ({ value: s, label: scoutDealStatusLabel(s) }))}
@@ -498,6 +498,16 @@ function ReviewModal({ id, onClose, onSaved, onChanged, ask }: {
 			<AsyncState loading={isLoading} error={error} empty={!d} emptyMsg="Deal not found." onRetry={() => void mutate()}>
 				{d && (
 					<>
+						{d.from_company && (
+							<div className="card" style={{ padding: 10, marginBottom: 12 }}>
+								<div style={{ fontSize: 12 }}><strong>Listed because the company is actively raising.</strong></div>
+								<div style={{ fontSize: 11, color: 'var(--fg-muted)', marginTop: 4 }}>
+									It stays live while “Actively raising” is on for the company and closes when it is turned off
+									(company edit form). The round figures come from the company’s raising details. While the
+									founder’s own Raise listing is live, that one is shown instead.
+								</div>
+							</div>
+						)}
 						{!d.founder_consent && (
 							<div className="card" style={{ padding: 10, marginBottom: 12, borderColor: 'var(--danger, #c33)' }}>
 								<div style={{ fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -632,7 +642,7 @@ function ReviewModal({ id, onClose, onSaved, onChanged, ask }: {
 
 						<InterestPanel dealId={id} companyName={d.company_name} anonymous={d.company_anonymous} onChanged={onChanged} />
 
-						{d.source === 'verified_raise' && (
+						{d.source === 'verified_raise' && !d.from_company && (
 							<Section2 title="Required to go live">
 								{(d.missing_fields ?? []).length === 0
 									? <span style={{ fontSize: 12, color: 'var(--pos, #2a7)' }}>Every required field is filled.</span>
@@ -803,51 +813,5 @@ function Section2({ title, children }: { title: string; children: React.ReactNod
 			</div>
 			{children}
 		</div>
-	);
-}
-
-/**
- * Actively raising companies and where each stands in Verified Raises. "Invite" starts a listing
- * from the company's data and emails its verified founder a link to confirm; nothing is shown to
- * investors until they confirm and SportsTechX accepts it here.
- */
-function RaisingCompanies({ onChanged }: { onChanged: () => void }) {
-	const ask = useConfirm();
-	const { data, error, isLoading, mutate } = useSWR<{ data: Array<{ id: string; name: string; round: string | null; amount: string | null; founder_id: string | null; founder_email: string | null; founder_name: string | null; deal_id: string | null; deal_status: string | null }> }>('/api/admin/scout-deals/raising-candidates');
-	const [busy, setBusy] = useState<string | null>(null);
-	const rows = data?.data ?? [];
-	const invite = async (r: (typeof rows)[number]) => {
-		if (!(await ask({ title: `Invite ${r.name}?`, message: `${r.founder_name ?? 'The founder'} (${r.founder_email}) gets an email from Atlas asking to confirm a Verified Raise listing built from ${r.name}'s data. It goes to this review queue only after they confirm.`, confirmLabel: 'Send invite' }))) return;
-		setBusy(r.id);
-		try {
-			await api('POST', `/api/admin/scout-deals/invite/${r.id}`, {});
-			toast.success(`Invite sent to ${r.founder_email}`);
-			void mutate(); onChanged();
-		} catch (e) { toast.error((e as Error).message); }
-		finally { setBusy(null); }
-	};
-	return (
-		<StatsPanel title={`Actively raising companies · ${rows.length}`}>
-			<AsyncState loading={isLoading} error={error} empty={rows.length === 0} emptyMsg="No company is marked actively raising." onRetry={() => void mutate()}>
-				<table className="data-table">
-					<thead><tr><th>Company</th><th>Raising</th><th>Verified founder</th><th>Verified Raises</th><th /></tr></thead>
-					<tbody>
-						{rows.map((r) => (
-							<tr key={r.id}>
-								<td>{r.name}</td>
-								<td style={{ fontSize: 12, color: 'var(--fg-2)' }}>{[r.round, r.amount ? `$${Number(r.amount).toLocaleString()}` : null].filter(Boolean).join(' · ') || '—'}</td>
-								<td style={{ fontSize: 12 }}>{r.founder_email ? <>{r.founder_name ?? '—'}<div style={{ color: 'var(--fg-muted)' }}>{r.founder_email}</div></> : <span style={{ color: 'var(--fg-muted)' }}>None yet: they need to claim the company</span>}</td>
-								<td>{r.deal_status ? <span className="chip">{scoutDealStatusLabel(r.deal_status)}</span> : <span style={{ fontSize: 12, color: 'var(--fg-muted)' }}>Not listed</span>}</td>
-								<td>
-									{r.founder_id && (!r.deal_status || ['draft', 'closed'].includes(r.deal_status)) && (
-										<button className="btn ghost" disabled={busy === r.id} onClick={() => void invite(r)}>{r.deal_status === 'draft' ? 'Send again' : 'Invite'}</button>
-									)}
-								</td>
-							</tr>
-						))}
-					</tbody>
-				</table>
-			</AsyncState>
-		</StatsPanel>
 	);
 }

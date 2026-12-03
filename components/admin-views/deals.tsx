@@ -97,7 +97,7 @@ export function DealsView({ embedded = false }: { embedded?: boolean }) {
 	const { data, error, isLoading } = useSWR<DealsResponse>(
 		['/api/deals', {
 			q: debouncedSearch || undefined, status: status || undefined, business_model: businessModel || undefined,
-			deal_size_bucket: sizeBucket || undefined, year: year || undefined,
+			deal_size_bucket: sizeBucket || undefined, year: year || undefined, include_hidden: 'true',
 			sector_slug: sector || undefined, sport_slug: sport || undefined, round_type_slug: roundType || undefined,
 			amount_usd_min: dAmountMin || undefined, amount_usd_max: dAmountMax || undefined, disclosed_only: disclosed || undefined,
 			tech_tag_slug: tech || undefined, country: country || undefined, continent: continent || undefined, region: region || undefined,

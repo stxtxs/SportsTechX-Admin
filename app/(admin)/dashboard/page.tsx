@@ -29,7 +29,13 @@ interface DashStats {
 	actively_raising_new_this_month: number;
 }
 interface FundingTotals { median_amount: number; largest_amount: number; largest_round_company: string | null }
-interface MaStats { count: number; largest_value: number; median_value: number; largest_target: string | null }
+/** /api/admin/stats/*: every record, including ones Atlas doesn't show (hidden, not sportstech, inactive). */
+interface AdminTotal { total: number }
+interface AdminAcqStats extends AdminTotal {
+	by_year: Array<{ year: number; deals: number; amt: number }>;
+	largest: { value: number; target: string | null } | null;
+	top_acquirers: TopAcquirer[];
+}
 interface TopCompany { company_id: string; name: string; slug: string | null; total_raised: number; deal_count: number }
 interface TopAcquirer { acquirer_name: string; acquirer_country: string | null; deal_count: number; total_value: number }
 
@@ -77,21 +83,25 @@ export default function AdminDashboard() {
 	// Warehouse totals — one call covers companies/deals/investors/M&A/ecosystem/capital.
 	const dash  = useSWR<DashStats>(['/api/analytics/dashboard-stats', { period: 'all' }]);
 	const fund  = useSWR<FundingTotals>(['/api/analytics/funding-totals', { period: 'all' }]);
-	const ma    = useSWR<MaStats>(['/api/analytics/ma-stats', { period: 'all' }]);
+	// Admins see every record: counts and M&A come from the unfiltered admin stats, not Atlas's analytics.
+	const sCompanies = useSWR<AdminTotal>('/api/admin/stats/companies');
+	const sDeals     = useSWR<AdminTotal>('/api/admin/stats/deals');
+	const sInvestors = useSWR<AdminTotal>('/api/admin/stats/investors');
+	const sEcosystem = useSWR<AdminTotal>('/api/admin/stats/ecosystem');
+	const ma         = useSWR<AdminAcqStats>('/api/admin/stats/acquisitions');
 	const users = useSWR<CountResp>(['/api/admin/users', { limit: 1 }]);
 
 	// Trends + mix
 	const annualF    = useSWR<AnnualRow[]>(['/api/analytics/annual-funding']);
-	const annualM    = useSWR<AnnualRow[]>(['/api/analytics/annual-ma']);
 	const sectorTree = useSWR<SectorTreeRow[]>(['/api/analytics/sector-heat-tree', { period: 'all', limit: 8 }]);
 	const invByType  = useSWR<InvestorTypeRow[]>(['/api/analytics/investors-by-type']);
 
 	// Ranked "recent data" tables — each row links to origin
 	const topFunded = useSWR<TopCompany[]>(['/api/analytics/top-funded-companies', { period: 'all', limit: 8 }]);
-	const topAcq    = useSWR<TopAcquirer[]>(['/api/analytics/top-acquirers', { period: 'all', limit: 8 }]);
 
 	const annualFChart = (annualF.data ?? []).map((r) => ({ year: r.year, amt: Number(r.total_amount), deals: r.deal_count }));
-	const annualMChart = (annualM.data ?? []).map((r) => ({ year: r.year, amt: Number(r.total_amount), deals: r.deal_count }));
+	const annualMChart = ma.data?.by_year ?? [];
+	const topAcquirers = ma.data?.top_acquirers ?? [];
 	const investorSegments = toSegments((invByType.data ?? []).map((r) => ({ label: investorCategoryLabel(r.category), value: r.count })));
 
 	const tree = sectorTree.data ?? [];
@@ -119,12 +129,12 @@ export default function AdminDashboard() {
 	];
 
 	const warehouse = [
-		{ label: 'Companies', value: d?.total_companies,          href: '/companies',    tone: 'blue' },
-		{ label: 'Deals',     value: d?.total_deals,              href: '/companies?tab=deals',        tone: 'green' },
-		{ label: 'Investors', value: d?.total_investors,          href: '/ecosystem?tab=investors',    tone: 'purple' },
-		{ label: 'M&A',       value: d?.total_acquisitions,       href: '/companies?tab=acquisitions', tone: 'amber' },
-		{ label: 'Ecosystem', value: d?.total_ecosystem_entities, href: '/ecosystem',    tone: 'teal' },
-		{ label: 'Users',     value: users.data?.total,           href: '/users',        tone: 'indigo' },
+		{ label: 'Companies', value: sCompanies.data?.total, loading: sCompanies.isLoading, href: '/companies',    tone: 'blue' },
+		{ label: 'Deals',     value: sDeals.data?.total,     loading: sDeals.isLoading,     href: '/companies?tab=deals',        tone: 'green' },
+		{ label: 'Investors', value: sInvestors.data?.total, loading: sInvestors.isLoading, href: '/ecosystem?tab=investors',    tone: 'purple' },
+		{ label: 'M&A',       value: ma.data?.total,         loading: ma.isLoading,         href: '/companies?tab=acquisitions', tone: 'amber' },
+		{ label: 'Ecosystem', value: sEcosystem.data?.total, loading: sEcosystem.isLoading, href: '/ecosystem',    tone: 'teal' },
+		{ label: 'Users',     value: users.data?.total,      loading: users.isLoading,      href: '/users',        tone: 'indigo' },
 	] as const;
 
 	// A clickable table row that navigates to the record's origin.
@@ -152,7 +162,7 @@ export default function AdminDashboard() {
 			<StatsPanel title="Warehouse snapshot">
 				<div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 'var(--space-3)' }}>
 					{warehouse.map((s) => (
-						<StatCard key={s.label} label={s.label} href={s.href} tone={s.tone} loading={dash.isLoading} value={(s.value ?? 0).toLocaleString()} />
+						<StatCard key={s.label} label={s.label} href={s.href} tone={s.tone} loading={s.loading} value={(s.value ?? 0).toLocaleString()} />
 					))}
 				</div>
 			</StatsPanel>
@@ -167,8 +177,8 @@ export default function AdminDashboard() {
 					tone="oklch(54% 0.15 155)"
 				/>
 				<MoneyStat
-					label="Largest M&A" loading={ma.isLoading} value={fmtMoney(ma.data?.largest_value ?? 0)}
-					sub={ma.data?.largest_target} subHref={ma.data?.largest_target ? `/companies?tab=acquisitions&q=${encodeURIComponent(ma.data.largest_target)}` : undefined}
+					label="Largest M&A" loading={ma.isLoading} value={fmtMoney(ma.data?.largest?.value ?? 0)}
+					sub={ma.data?.largest?.target} subHref={ma.data?.largest?.target ? `/companies?tab=acquisitions&q=${encodeURIComponent(ma.data.largest.target)}` : undefined}
 					tone="oklch(57% 0.13 65)"
 				/>
 			</div>
@@ -181,7 +191,7 @@ export default function AdminDashboard() {
 					</AsyncState>
 				</Section>
 				<Section title="M&A by year" meta="value · deals" center>
-					<AsyncState loading={annualM.isLoading} error={annualM.error} empty={annualMChart.length === 0} emptyMsg="No M&A data" onRetry={() => void annualM.mutate()}>
+					<AsyncState loading={ma.isLoading} error={ma.error} empty={annualMChart.length === 0} emptyMsg="No M&A data" onRetry={() => void ma.mutate()}>
 						<ComboBarLine data={annualMChart} height={300} valueFormatter={fmtMoney} barLabel="Value" lineLabel="deals" />
 					</AsyncState>
 				</Section>
@@ -229,11 +239,11 @@ export default function AdminDashboard() {
 				</Section>
 
 				<Section title="Top acquirers" meta="all-time" padded={false}>
-					<AsyncState loading={topAcq.isLoading} error={topAcq.error} empty={!topAcq.data?.length} emptyMsg="No acquirers" onRetry={() => void topAcq.mutate()}>
+					<AsyncState loading={ma.isLoading} error={ma.error} empty={!topAcquirers.length} emptyMsg="No acquirers" onRetry={() => void ma.mutate()}>
 						<table className="data-table">
 							<thead><tr><th>Acquirer</th><th style={{ textAlign: 'right' }}>Value</th><th style={{ textAlign: 'right' }}>Deals</th></tr></thead>
 							<tbody>
-								{(topAcq.data ?? []).map((a, i) => (
+								{topAcquirers.map((a, i) => (
 									<tr key={`${a.acquirer_name}-${i}`} {...rowLink(`/companies?tab=acquisitions&q=${encodeURIComponent(a.acquirer_name)}`)}>
 										<td style={{ fontWeight: 600 }}>{a.acquirer_name}{a.acquirer_country ? <span style={{ color: 'var(--fg-muted)', fontWeight: 400 }}> · {a.acquirer_country}</span> : null}</td>
 										<td className="num" style={{ textAlign: 'right' }}>{fmtMoney(a.total_value)}</td>

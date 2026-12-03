@@ -84,11 +84,11 @@ export default function AdminDashboard() {
 	const dash  = useSWR<DashStats>(['/api/analytics/dashboard-stats', { period: 'all' }]);
 	const fund  = useSWR<FundingTotals>(['/api/analytics/funding-totals', { period: 'all' }]);
 	// Admins see every record: counts and M&A come from the unfiltered admin stats, not Atlas's analytics.
-	const sCompanies = useSWR<AdminTotal>('/api/admin/stats/companies');
-	const sDeals     = useSWR<AdminTotal>('/api/admin/stats/deals');
-	const sInvestors = useSWR<AdminTotal>('/api/admin/stats/investors');
-	const sEcosystem = useSWR<AdminTotal>('/api/admin/stats/ecosystem');
-	const ma         = useSWR<AdminAcqStats>('/api/admin/stats/acquisitions');
+	const sCompanies = useSWR<AdminTotal>(['/api/admin/stats/companies']);
+	const sDeals     = useSWR<AdminTotal>(['/api/admin/stats/deals']);
+	const sInvestors = useSWR<AdminTotal>(['/api/admin/stats/investors']);
+	const sEcosystem = useSWR<AdminTotal>(['/api/admin/stats/ecosystem']);
+	const ma         = useSWR<AdminAcqStats>(['/api/admin/stats/acquisitions']);
 	const users = useSWR<CountResp>(['/api/admin/users', { limit: 1 }]);
 
 	// Trends + mix

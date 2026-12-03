@@ -15,7 +15,7 @@ import { ComboBarLine, PieDonut, PieLegend, toSegments, type Bucket } from '@/co
 import { FilterBar, FilterSelect, StatStrip, FilterRange, RefSlugFilter, SectorTierFilter } from '@/components/filters';
 import { CsvImportButton, CsvTemplateButton, CsvCheckButton } from '@/components/csv-import';
 import { Field } from '@/components/tabbed-form';
-import { CompanySelectOne, SectorCascade, SportsPicker, CurrencySelect, LocationFields, EMPTY_LOCATION, type LocationValue } from '@/components/entity-pickers';
+import { CompanySelectOne, AddNonSportstechCompany, SectorCascade, SportsPicker, CurrencySelect, LocationFields, EMPTY_LOCATION, type LocationValue } from '@/components/entity-pickers';
 import { useUrlState, useUrlNumber } from '@/hooks/use-url-state';
 import { useEditPayload } from '@/hooks/use-edit-payload';
 import { GeoFacetFilter, DateRangeFilter, ListCount, fmtListDate } from '@/components/filters';
@@ -418,7 +418,10 @@ function AcquisitionForm({ id, initial, onClose, onSaved, lockedSubject = false 
 				{/* Subject: the catalog company this deal is about — entered once. */}
 				<Field label="Company *" hint={lockedSubject ? 'this company profile — only pick the other party below' : 'the company in our catalog this deal is about — or type its name below if it isn’t listed'}><CompanySelectOne value={form.subject_company_id} onChange={(v) => { set('subject_company_id', v); void fillFromCompany('subject', v); }} locked={lockedSubject} nonSportstech /></Field>
 				{!form.subject_company_id && !lockedSubject && (
-					<Field label="…or company name (free text)"><input className="search-input" value={form.subject_name} onChange={(e) => set('subject_name', e.target.value)} /></Field>
+					<>
+						<Field label="…or company name (free text)"><input className="search-input" value={form.subject_name} onChange={(e) => set('subject_name', e.target.value)} /></Field>
+						<AddNonSportstechCompany seed={{ name: form.subject_name }} onCreated={(cid) => { setForm((f) => ({ ...f, subject_company_id: cid, subject_name: '' })); void fillFromCompany('subject', cid); }} />
+					</>
 				)}
 
 				{/* Role: this company is EITHER the acquirer OR the acquiree. */}
@@ -437,6 +440,7 @@ function AcquisitionForm({ id, initial, onClose, onSaved, lockedSubject = false 
 				) : (
 					<>
 						<Field label={`…or ${cpLabel.toLowerCase()} name (free text)`}><input className="search-input" value={form.counterparty_name} onChange={(e) => set('counterparty_name', e.target.value)} /></Field>
+						<AddNonSportstechCompany seed={{ name: form.counterparty_name, ...form.counterparty }} onCreated={(cid) => { setForm((f) => ({ ...f, counterparty_company_id: cid, counterparty_name: '' })); void fillFromCompany('counterparty', cid); }} />
 						<Field label="Counterparty sector"><SectorCascade value={form.counterparty.sector_id} onChange={(v) => setParty('counterparty', { sector_id: v })} /></Field>
 						<Field label="Counterparty business model" hint="who they sell to — B2B, B2C or B2B2C">
 							<Select value={form.counterparty.business_model} onChange={(v) => setParty('counterparty', { business_model: v })} placeholder="—" width="100%" style={{ display: 'block', width: '100%' }} options={[{ value: '', label: '—' }, ...BUSINESS_MODELS.map((b) => ({ value: b, label: businessModelLabel(b) }))]} />

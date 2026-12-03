@@ -626,6 +626,26 @@ export function CompanySelectOne({
 	);
 }
 
+/** M&A free-text party: one click to add it to the database as a "not sportstech" company and link it. */
+export function AddNonSportstechCompany({ seed, onCreated }: {
+	seed: { name: string; sector_id?: string; business_model?: string; hq?: LocationValue; sport_ids?: string[] };
+	onCreated: (id: string) => void;
+}) {
+	const [open, setOpen] = useState(false);
+	if (!seed.name.trim()) return null;
+	return (
+		<>
+			<button type="button" className="btn ghost" style={{ justifySelf: 'start' }} onClick={() => setOpen(true)}>
+				<Plus size={12} /> Add &ldquo;{seed.name.trim()}&rdquo; to the database as a non-sportstech company
+			</button>
+			{open && (
+				<CompanyModal id={null} seed={{ ...seed, name: seed.name.trim(), status: 'not_sportstech' }} onClose={() => setOpen(false)}
+					onSaved={(id) => { setOpen(false); if (id) onCreated(id); }} />
+			)}
+		</>
+	);
+}
+
 // ─── Investor picker — typeahead, free-text, lead toggle ─────────────────────
 
 export interface DealInvestor { investor_id?: string; investor_name: string; is_lead: boolean }

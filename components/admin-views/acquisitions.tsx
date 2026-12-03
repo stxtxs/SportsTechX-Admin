@@ -18,7 +18,7 @@ import { Field } from '@/components/tabbed-form';
 import { CompanySelectOne, SectorCascade, SportsPicker, CurrencySelect, LocationFields, EMPTY_LOCATION, type LocationValue } from '@/components/entity-pickers';
 import { useUrlState, useUrlNumber } from '@/hooks/use-url-state';
 import { useEditPayload } from '@/hooks/use-edit-payload';
-import { GeoFacetFilter, DateRangeFilter, ListCount, fmtListDate } from '@/components/filters';
+import { GeoFacetFilter, DateRangeFilter, ListCount, fmtListDate } from '@/components/filters';
 import { useTableColumns } from '@/hooks/use-table-columns';
 import { useRowSelection, SelectionBar } from '@/components/row-selection';
 import { acquisitionTypeLabel, businessModelLabel } from '@/lib/labels';
@@ -52,7 +52,7 @@ function fmtAmount(v?: string | null): string {
 }
 const fmtMoney = (n: number): string => n >= 1e9 ? `$${(n / 1e9).toFixed(1)}B` : `$${(n / 1e6).toFixed(1)}M`;
 
-export function AcquisitionsView({ embedded = false }: { embedded?: boolean }) {
+export function AcquisitionsView({ embedded = false }: { embedded?: boolean }) {
 	const cols = useTableColumns('acquisitions');
 	const { mutate } = useSWRConfig();
 	const ask = useConfirm();
@@ -416,7 +416,7 @@ function AcquisitionForm({ id, initial, onClose, onSaved, lockedSubject = false 
 		>
 			<div style={{ display: 'grid', gap: 14 }}>
 				{/* Subject: the catalog company this deal is about — entered once. */}
-				<Field label="Company *" hint={lockedSubject ? 'this company profile — only pick the other party below' : 'the company in our catalog this deal is about — or type its name below if it isn’t listed'}><CompanySelectOne value={form.subject_company_id} onChange={(v) => { set('subject_company_id', v); void fillFromCompany('subject', v); }} locked={lockedSubject} /></Field>
+				<Field label="Company *" hint={lockedSubject ? 'this company profile — only pick the other party below' : 'the company in our catalog this deal is about — or type its name below if it isn’t listed'}><CompanySelectOne value={form.subject_company_id} onChange={(v) => { set('subject_company_id', v); void fillFromCompany('subject', v); }} locked={lockedSubject} nonSportstech /></Field>
 				{!form.subject_company_id && !lockedSubject && (
 					<Field label="…or company name (free text)"><input className="search-input" value={form.subject_name} onChange={(e) => set('subject_name', e.target.value)} /></Field>
 				)}
@@ -431,7 +431,7 @@ function AcquisitionForm({ id, initial, onClose, onSaved, lockedSubject = false 
 				</div>
 
 				{/* Counterparty: the other side — a catalog company or a free-text name. */}
-				<Field label={`${cpLabel} (counterparty)`} hint="pick from the catalog, or type a name below if not listed"><CompanySelectOne value={form.counterparty_company_id} onChange={(v) => { set('counterparty_company_id', v); void fillFromCompany('counterparty', v); }} /></Field>
+				<Field label={`${cpLabel} (counterparty)`} hint="pick from the catalog, or type a name below if not listed"><CompanySelectOne value={form.counterparty_company_id} onChange={(v) => { set('counterparty_company_id', v); void fillFromCompany('counterparty', v); }} nonSportstech /></Field>
 				{cpLinked ? (
 					<div style={{ fontSize: 12.5, color: 'var(--fg-muted)' }}>Counterparty sector, business model, location and sports are taken from the linked company.</div>
 				) : (

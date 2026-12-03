@@ -531,8 +531,12 @@ export function SocialLinks({ value, onChange }: { value: SocialValue; onChange:
 interface CompanyHit { id: string; name: string; slug: string | null; primary_sector: string | null; hq_country: string | null; status?: string | null; is_hidden?: boolean | null }
 
 export function CompanySelectOne({
-	value, onChange, placeholder = 'Search companies…', locked = false,
-}: { value: string; onChange: (id: string) => void; placeholder?: string; locked?: boolean }) {
+	value, onChange, placeholder = 'Search companies…', locked = false, nonSportstech = false,
+}: {
+	value: string; onChange: (id: string) => void; placeholder?: string; locked?: boolean;
+	/** M&A: one side may be outside sportstech, so offer creating it as "Not sportstech" (kept out of the Atlas catalog). */
+	nonSportstech?: boolean;
+}) {
 	const [q, setQ] = useState('');
 	const [open, setOpen] = useState(false);
 	const debouncedQ = useDebounced(q, 200);
@@ -552,7 +556,7 @@ export function CompanySelectOne({
 	);
 	const hits = searchResp?.data ?? [];
 	const exact = hits.some((h) => nameKey(h.name) === nameKey(q));
-	const [creating, setCreating] = useState<string | null>(null);
+	const [creating, setCreating] = useState<{ name: string; status?: string } | null>(null);
 
 	// `locked`: the company is fixed by context (e.g. adding an M&A deal from a
 	// company's own profile), so show it read-only with no clear button.
@@ -603,14 +607,19 @@ export function CompanySelectOne({
 					))}
 					{!isLoading && hits.length === 0 && <div style={{ padding: 10, fontSize: 12, color: 'var(--fg-muted)' }}>No matches.</div>}
 					{!isLoading && !exact && (
-						<button type="button" onClick={() => { setCreating(q.trim()); setOpen(false); }} style={addRowStyle(true)}>
+						<button type="button" onClick={() => { setCreating({ name: q.trim() }); setOpen(false); }} style={addRowStyle(true)}>
 							<Plus size={12} /> Create company &ldquo;{q.trim()}&rdquo;
+						</button>
+					)}
+					{!isLoading && !exact && nonSportstech && (
+						<button type="button" onClick={() => { setCreating({ name: q.trim(), status: 'not_sportstech' }); setOpen(false); }} style={addRowStyle(true)}>
+							<Plus size={12} /> Create &ldquo;{q.trim()}&rdquo; as a non-sportstech company
 						</button>
 					)}
 				</div>
 			)}
 			{creating !== null && (
-				<CompanyModal id={null} seed={{ name: creating }} onClose={() => setCreating(null)}
+				<CompanyModal id={null} seed={creating} onClose={() => setCreating(null)}
 					onSaved={(id) => { setCreating(null); setQ(''); if (id) onChange(id); }} />
 			)}
 		</div>

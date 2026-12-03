@@ -41,8 +41,8 @@ export default function AdminAnalyticsPage() {
 		{ dedupingInterval: 30_000 },
 	);
 
-	const { data: companies } = useSWR<Counts>(['/api/companies', { limit: 1 }]);
-	const { data: deals } = useSWR<Counts>(['/api/deals', { limit: 1 }]);
+	const { data: companies } = useSWR<Counts>(['/api/companies', { limit: 1, include_hidden: 1 }]);
+	const { data: deals } = useSWR<Counts>(['/api/deals', { limit: 1, include_hidden: 'true' }]);
 	const { data: investors } = useSWR<Counts>(['/api/investors', { limit: 1 }]);
 	const { data: ecosystem } = useSWR<Counts>(['/api/ecosystem-entities', { limit: 1 }]);
 	const { data: users } = useSWR<Counts>(['/api/admin/users', { limit: 1 }]);

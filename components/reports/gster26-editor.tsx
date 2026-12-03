@@ -70,6 +70,7 @@ export const GSTVCR26_PARTS: { id: string; label: string; hint: string; anchor: 
 	{ id: 'trends', label: 'Trends', hint: 'The section heading and the three trend articles.', anchor: '#trends', keys: ['trendsHeader', 'trendDeepDives'] },
 	{ id: 'trend-extras', label: 'Trends · Raise / Scout extras', hint: 'Per trend: the deals behind it, companies to watch, what it means and the risks. Explore readers see a “Raise or Scout” card instead.', anchor: '#trends', keys: ['trendExtras'] },
 	{ id: 'unicorns', label: 'Unicorns', hint: 'The unicorns section’s heading and copy. The list itself comes from the data.', anchor: '#unicorns', keys: ['unicornsHeader'] },
+	{ id: 'peakconf', label: 'PEAKCONF feature', hint: 'The PEAKCONF partner one-pager: copy, figures, the three audiences with quotes, the organisations and the discount call to action.', anchor: '#partner-peakconf', keys: ['peakConf'] },
 	{ id: 'gp-bullhound', label: 'GP Bullhound feature', hint: 'The partner feature. {{EUR 78 2025}} turns a euro amount into dollars at that year’s rate.', anchor: '#partner-gp-bullhound', keys: ['gpBullhound'] },
 	{ id: 'ecomap', label: 'Ecosystem map', hint: 'The map’s eyebrow, title and intro. Leave the intro empty to use the automatic counts.', anchor: '#ecomap', keys: ['ecomap'] },
 	{ id: 'end', label: 'Methodology & credits', hint: 'The methodology note and the imprint at the foot of the report.', anchor: '#methodology', keys: ['methodology', 'credits'] },
@@ -227,13 +228,13 @@ function ListField({ name, value, like, onChange, depth }: { name: string; value
 const ORDER_LABELS: Record<string, Record<string, string>> = {
 	gster26: { trends: 'Trends', peak: 'PEAK 2026', innovators: 'Innovators', startups: 'Startups to Watch', ecomap: 'Ecosystem map', ngsc: 'NGSC', data: 'Data in Full' },
 	ftabr26: { trends: 'Insights & FIFA WC26 Recap', featured: 'Featured company', innovators: 'Innovators', startups: 'Startups to Watch', ecomap: 'Ecosystem', soccerment: 'Soccerment feature', partners: 'Partner spotlights', data: 'Data in Full', methodology: 'Methodology note', credits: 'Credits (imprint)' },
-	gstvcr26: { data: 'Data in Full', trends: 'Trends', unicorns: 'Unicorns', gpBullhound: 'GP Bullhound feature', ecomap: 'Ecosystem map' },
+	gstvcr26: { data: 'Data in Full', trends: 'Trends', unicorns: 'Unicorns', peakConf: 'PEAKCONF feature', gpBullhound: 'GP Bullhound feature', ecomap: 'Ecosystem map' },
 	benchmark26: { 'why-now': 'Why now', 'deal-sourcing-reality': 'Deal sources', 'sourcing-process': 'Process', 'outbound-and-tools': 'Outbound', closing: 'Implications', method: 'Method' },
 };
 const ORDER_NOTE: Record<string, string> = {
 	gster26: 'The hero stays first and the closing quote last.',
 	ftabr26: 'The hero stays first and the footer last.',
-	gstvcr26: 'The hero stays first; methodology and credits stay last.',
+	gstvcr26: 'The hero stays first; methodology and credits stay last. GP Bullhound always sits just before Unicorns.',
 	benchmark26: 'The cover stays first. Section numbers and the header links follow this order.',
 };
 /** Each part → the page block it sits in; '' = pinned (hero / cover / closing quote); '*' = the
@@ -242,7 +243,7 @@ const ORDER_NOTE: Record<string, string> = {
 const BLOCK_OF: Record<string, Record<string, string>> = {
 	gster26: { hero: '', trends: 'trends', 'trend-ma': 'trends', 'trend-running': 'trends', 'trend-dtc': 'trends', 'deep-dives': 'trends', 'trends-words': 'trends', peak: 'peak', innovators: 'innovators', startups: 'startups', ecomap: 'ecomap', ngsc: 'ngsc', data: 'data', closing: '', 'page-words': '' },
 	ftabr26: { hero: '', insights: 'trends', worldcup: 'trends', featured: 'featured', innovators: 'innovators', startups: 'startups', soccerment: 'soccerment', ecosystem: 'ecomap', partners: 'partners', data: 'data', 'page-words': '' },
-	gstvcr26: { hero: '', data: 'data', trends: 'trends', 'trend-extras': 'trends', unicorns: 'unicorns', 'gp-bullhound': 'gpBullhound', ecomap: 'ecomap', end: '' },
+	gstvcr26: { hero: '', data: 'data', trends: 'trends', 'trend-extras': 'trends', unicorns: 'unicorns', peakconf: 'peakConf', 'gp-bullhound': 'gpBullhound', ecomap: 'ecomap', end: '' },
 	benchmark26: { meta: '', intro: 'why-now', sections: '*', closing: 'closing', method: 'method', ui: '', personal: '' },
 	methodology: { note: '' },
 };

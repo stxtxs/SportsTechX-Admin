@@ -24,6 +24,7 @@ import {
 	SectorCascade, SportsPicker, TechTagsPicker, LocationFields, SocialLinks,
 	RoundTypeSelect, CurrencySelect, InvestorPicker, CompanySelectOne,
 	EMPTY_SOCIAL, EMPTY_LOCATION, type SocialValue, type LocationValue, type DealInvestor,
+	AddNonSportstechCompany,
 } from '@/components/entity-pickers';
 import { DealModal, DealsView, type StagedDeal } from '@/components/admin-views/deals';
 import { GeoFacetFilter, ListCount, fmtListDate } from '@/components/filters';
@@ -926,7 +927,10 @@ function InlineMaEditor({ onStage, onCancel }: { onStage: (a: StagedAcq) => void
 				<CompanySelectOne value={cpId} onChange={pickCounterparty} placeholder={`Search the ${opposite}…`} nonSportstech />
 			</Field>
 			{!cpId && (
-				<Field label="…or counterparty name (free text)"><input className="search-input" value={cpName} onChange={(e) => setCpName(e.target.value)} placeholder="Name of the other company" /></Field>
+				<>
+					<Field label="…or counterparty name (free text)"><input className="search-input" value={cpName} onChange={(e) => setCpName(e.target.value)} placeholder="Name of the other company" /></Field>
+					<AddNonSportstechCompany seed={{ name: cpName, ...party }} onCreated={pickCounterparty} />
+				</>
 			)}
 			{/* Attributes only for an off-catalog (free-text) counterparty; a linked
 			    company supplies its own, as in the standalone M&A form. */}

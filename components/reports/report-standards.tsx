@@ -40,8 +40,8 @@ export function ReportStandards({ reportId, onOpenPdfs }: { reportId: string; on
 		}))) return;
 		setBusy(true);
 		try {
-			const r = await api<{ tables: { table: string; rows: number }[] }>('POST', `/api/admin/reports/${reportId}/freeze`);
-			toast.success(`Figures frozen (${r.tables.reduce((n, t) => n + t.rows, 0).toLocaleString()} rows copied)`);
+			const r = await api<{ datasets: number }>('POST', `/api/admin/reports/${reportId}/freeze`);
+			toast.success(`Figures frozen (${r.datasets.toLocaleString()} datasets saved)`);
 			void mutate();
 		} catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
 	};
@@ -70,7 +70,7 @@ export function ReportStandards({ reportId, onOpenPdfs }: { reportId: string; on
 			<div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
 				{(!data.pdf_free || (data.locked_parts > 0) !== data.pdf_paid) && <button className="btn ghost" onClick={onOpenPdfs}>PDFs</button>}
 				{data.live_sources && (
-					<button className="btn ghost" disabled={busy} onClick={() => void freeze()} title="Copy the Atlas data the report’s figures come from, as it is now">
+					<button className="btn ghost" disabled={busy} onClick={() => void freeze()} title="Save the report’s charts and lists, computed from Atlas data as it is now (takes up to a minute)">
 						<Snowflake size={12} /> {busy ? 'Working…' : data.frozen_at ? 'Refresh figures' : 'Freeze figures'}
 					</button>
 				)}

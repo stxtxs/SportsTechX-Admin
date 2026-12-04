@@ -391,6 +391,8 @@ function EditReportForm({ id, initial, onClose, onSaved }: { id: string; initial
 	// Nothing locked on the web: one PDF for everyone, so no paid field (unless an old one is still there to clear).
 	const mode = usePdfMode(id);
 	const showPaid = mode !== 'one' || !!paid?.pdf_url;
+	// Nothing locked and the one PDF was saved as paid (older reports): that field is the report's PDF, alone.
+	const paidOnly = mode === 'one' && !!paid?.pdf_url && !initial.pdf_url;
 	const submit = async () => {
 		setPending(true);
 		try {
@@ -448,15 +450,16 @@ function EditReportForm({ id, initial, onClose, onSaved }: { id: string; initial
 				</div>
 				<input className="search-input" placeholder="Drive link" value={f.drive_link} onChange={(e) => set('drive_link', e.target.value)} />
 				<input className="search-input" placeholder="Topic tags, comma separated (e.g. Europe, Funding, Venues)" value={f.tags} onChange={(e) => set('tags', e.target.value)} />
-				<div>
+				{!paidOnly && <div>
 					<div className="co-stat-label" style={{ marginBottom: 4 }}>
 						{mode === 'one' ? 'PDF · every reader downloads this one (nothing on the web is locked)' : mode === 'two' ? 'Free PDF · Explore readers (without the locked parts)' : 'Free PDF · what Explore readers download'}
 					</div>
 					<ReportPdfInput value={f.pdf_url} onChange={(u) => set('pdf_url', u)} downloadName={f.slug || f.title} />
-				</div>
+				</div>}
 				{showPaid && <div>
-					<div className="co-stat-label" style={{ marginBottom: 4, color: mode === 'one' ? '#b45309' : undefined }}>
-						{mode === 'one' ? 'Paid PDF · not needed: nothing is locked, so keep one PDF and clear this one'
+					<div className="co-stat-label" style={{ marginBottom: 4, color: mode === 'one' && !paidOnly ? '#b45309' : undefined }}>
+						{paidOnly ? 'PDF · every reader downloads this one (nothing on the web is locked)'
+							: mode === 'one' ? 'Second PDF · not needed: nothing is locked, so every reader gets one PDF. Keep one and clear the other'
 							: mode === 'two' ? 'Paid PDF · Raise & Scout (the whole report). None: they get no Download button'
 								: 'Paid PDF · what Raise & Scout download (none: they get the free one)'}
 					</div>

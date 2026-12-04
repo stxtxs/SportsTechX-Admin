@@ -192,15 +192,15 @@ export default function ReportsAdminPage() {
 				<div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, marginTop: 8 }}>
 					<Select value={draft.report_month} onChange={(v) => setDraft({ ...draft, report_month: v })} width="100%" style={{ display: 'block', width: '100%' }} placeholder="Month —" options={[{ value: '', label: 'Month —' }, ...MONTHS.map((m, i) => ({ value: String(i + 1), label: m }))]} />
 					<YearSelect value={draft.report_year} onChange={(v) => setDraft({ ...draft, report_year: v })} placeholder="Year —" />
-					<label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
+					<label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }} title="Only one report is featured: ticking this un-features the one featured now.">
 						<input type="checkbox" checked={draft.show_on_dashboard} onChange={(e) => setDraft({ ...draft, show_on_dashboard: e.target.checked })} />
-						Feature on dashboard
+						Featured
 					</label>
 				</div>
 				<input className="search-input" placeholder="Drive link" value={draft.drive_link} onChange={(e) => setDraft({ ...draft, drive_link: e.target.value })} style={{ marginTop: 8 }} />
 				<input className="search-input" placeholder="Topic tags, comma separated (e.g. Europe, Funding, Venues)" value={draft.tags} onChange={(e) => setDraft({ ...draft, tags: e.target.value })} style={{ marginTop: 8 }} />
 				<div style={{ marginTop: 8 }}>
-					<div className="co-stat-label" style={{ marginBottom: 4 }}>PDF</div>
+					<div className="co-stat-label" style={{ marginBottom: 4 }}>Free PDF · what Explore readers download (add the paid PDF from Edit once the report exists)</div>
 					<ReportPdfInput value={draft.pdf_url} onChange={(u) => setDraft({ ...draft, pdf_url: u })} downloadName={draft.slug || draft.title} />
 				</div>
 				<textarea
@@ -355,6 +355,11 @@ function ReportAnalytics() {
 	);
 }
 
+interface PdfEdition {
+	language_code: string; access_tier: string; title: string | null; description: string | null; summary_points: string | null;
+	cover_url: string | null; pdf_url: string | null; drive_link: string | null;
+}
+
 interface ReportEdit {
 	id: string; title: string; short_title?: string | null; slug?: string | null; report_month?: number | null; report_year?: number | null;
 	show_on_dashboard?: boolean; description?: string | null; summary_points?: string | null; drive_link?: string | null; pdf_url?: string | null; cover_url?: string | null;
@@ -379,9 +384,23 @@ function EditReportForm({ id, initial, onClose, onSaved }: { id: string; initial
 	});
 	const [pending, setPending] = useState(false);
 	const set = (k: keyof typeof f, v: string | boolean) => setF((p) => ({ ...p, [k]: v }));
+	// The paid PDF is the English Raise / Scout edition (report_versions), the one those readers download.
+	const editions = useSWR<PdfEdition[]>([`/api/admin/reports/${id}/versions`], { revalidateOnFocus: false });
+	const paid = editions.data?.find((e) => e.language_code === 'en' && (e.access_tier === 'raise' || e.access_tier === 'scout'));
+	const [paidPdf, setPaidPdf] = useState<string | null>(null); // null: untouched
 	const submit = async () => {
 		setPending(true);
 		try {
+			const nextPaid = paidPdf?.trim() ?? null;
+			if (nextPaid !== null && nextPaid !== (paid?.pdf_url ?? '') && (paid || nextPaid)) {
+				// Keeps the edition's other fields; only its PDF changes.
+				await api('POST', `/api/admin/reports/${id}/versions`, {
+					language_code: 'en', access_tier: paid?.access_tier ?? 'raise',
+					title: paid?.title ?? null, description: paid?.description ?? null, summary_points: paid?.summary_points ?? null,
+					cover_url: paid?.cover_url ?? null, drive_link: paid?.drive_link ?? null, pdf_url: nextPaid || null,
+				});
+				void editions.mutate();
+			}
 			await api('PATCH', `/api/admin/reports/${id}`, {
 				title: f.title.trim(),
 				short_title: f.short_title.trim() || null,   // null clears it
@@ -420,13 +439,19 @@ function EditReportForm({ id, initial, onClose, onSaved }: { id: string; initial
 				<div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
 					<Select value={f.report_month} onChange={(v) => set('report_month', v)} width="100%" style={{ display: 'block', width: '100%' }} placeholder="Month —" options={[{ value: '', label: 'Month —' }, ...MONTHS.map((m, i) => ({ value: String(i + 1), label: m }))]} />
 					<YearSelect value={f.report_year} onChange={(v) => set('report_year', v)} placeholder="Year —" />
-					<label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
+					<label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }} title="Only one report is featured: ticking this un-features the one featured now.">
 						<input type="checkbox" checked={f.show_on_dashboard} onChange={(e) => set('show_on_dashboard', e.target.checked)} /> Featured
 					</label>
 				</div>
 				<input className="search-input" placeholder="Drive link" value={f.drive_link} onChange={(e) => set('drive_link', e.target.value)} />
 				<input className="search-input" placeholder="Topic tags, comma separated (e.g. Europe, Funding, Venues)" value={f.tags} onChange={(e) => set('tags', e.target.value)} />
-				<div><div className="co-stat-label" style={{ marginBottom: 4 }}>PDF</div><ReportPdfInput value={f.pdf_url} onChange={(u) => set('pdf_url', u)} downloadName={f.slug || f.title} /></div>
+				<div><div className="co-stat-label" style={{ marginBottom: 4 }}>Free PDF · what Explore readers download</div><ReportPdfInput value={f.pdf_url} onChange={(u) => set('pdf_url', u)} downloadName={f.slug || f.title} /></div>
+				<div>
+					<div className="co-stat-label" style={{ marginBottom: 4 }}>Paid PDF · what Raise &amp; Scout download (none: they get the free one)</div>
+					{editions.isLoading ? <Loading msg="Loading PDFs…" /> : (
+						<ReportPdfInput value={paidPdf ?? paid?.pdf_url ?? ''} onChange={(u) => setPaidPdf(u)} downloadName={`${f.slug || f.title}-paid`} />
+					)}
+				</div>
 				<div><div className="co-stat-label" style={{ marginBottom: 4 }}>Cover image</div><ImageInput value={f.cover_url} onChange={(u) => set('cover_url', u)} pathPrefix="reports/covers" /></div>
 				<textarea className="search-input" placeholder="Description" value={f.description} onChange={(e) => set('description', e.target.value)} style={{ minHeight: 70, resize: 'vertical' }} />
 				<textarea className="search-input" placeholder="Summary points (one per line)" value={f.summary_points} onChange={(e) => set('summary_points', e.target.value)} style={{ minHeight: 60, resize: 'vertical' }} />

@@ -229,7 +229,12 @@ function ListField({ name, value, like, onChange, depth }: { name: string; value
 const ORDER_LABELS: Record<string, Record<string, string>> = {
 	gster26: { trends: 'Trends', peak: 'PEAK 2026', innovators: 'Innovators', startups: 'Startups to Watch', ecomap: 'Ecosystem map', ngsc: 'NGSC', data: 'Data in Full' },
 	ftabr26: { trends: 'Insights & FIFA WC26 Recap', featured: 'Featured company', innovators: 'Innovators', startups: 'Startups to Watch', ecomap: 'Ecosystem', soccerment: 'Soccerment feature', partners: 'Partner spotlights', data: 'Data in Full', methodology: 'Methodology note', credits: 'Credits (imprint)' },
-	gstvcr26: { data: 'Data in Full', trends: 'Trends', unicorns: 'Unicorns', peakConf: 'PEAKCONF feature', gpBullhound: 'GP Bullhound feature', ecomap: 'Ecosystem map' },
+	gstvcr26: {
+		data: 'Data in Full', trends: 'Trends', unicorns: 'Unicorns', peakConf: 'PEAKCONF feature', gpBullhound: 'GP Bullhound feature', ecomap: 'Ecosystem map',
+		// Lockable blocks inside the parts (Locked for Explore).
+		trendExtras: 'Trends · Raise / Scout extras', dealSizeBands: 'Data · By Round Size chart', subSectorSnapshot: 'Data · Inside the Sectors chart',
+		topFunded11to20: 'Data · Most funded companies 11–20', notableMa11to20: 'Data · Largest acquisitions 11–20', unicornDetail: 'Unicorns · joined, left, on the cusp, other valuations',
+	},
 	benchmark26: { 'why-now': 'Why now', 'deal-sourcing-reality': 'Deal sources', 'sourcing-process': 'Process', 'outbound-and-tools': 'Outbound', closing: 'Implications', method: 'Method' },
 };
 const ORDER_NOTE: Record<string, string> = {
@@ -444,6 +449,20 @@ export function Gster26Editor({ reportId, slug, template, saved, lockable, previ
 						meta={(p) => `${p.keys.length} block${p.keys.length === 1 ? '' : 's'}${partDirty(p) ? ' · edited' : ''}`}
 						onSelect={setPartId} onReorder={setOrder} onToggleLock={toggleLock}
 					/>
+					{/* The VC report locks blocks inside its parts (charts, 11th–20th rows, unicorn detail), not whole parts. */}
+					{template === 'gstvcr26' && lockable.some((b) => !order.includes(b)) && (
+						<div className="card" style={{ padding: 10, marginTop: 10 }}>
+							<div style={{ fontWeight: 700, fontSize: 13 }}>Locked for Explore</div>
+							<div style={{ fontSize: 11, color: 'var(--fg-muted)', margin: '2px 0 8px', lineHeight: 1.45 }}>
+								Ticked blocks show Explore readers only their heading and the lock message (edit it under “Raise / Scout lock messages”). Raise, Scout and admins always see everything. Save to apply.
+							</div>
+							{lockable.filter((b) => !order.includes(b)).map((b) => (
+								<label key={b} style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 12.5, padding: '3px 0', cursor: 'pointer' }}>
+									<input type="checkbox" checked={locked.includes(b)} onChange={() => toggleLock(b)} /> {labelOf(b)}
+								</label>
+							))}
+						</div>
+					)}
 					<ReportDatasetsPanel reportId={reportId} labelOf={labelOf} />
 				</aside>
 

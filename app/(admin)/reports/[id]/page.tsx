@@ -27,6 +27,7 @@ import { ThemeControls } from '@/components/reports/theme-controls';
 import { ReportDetailsForm } from '@/components/reports/report-details-form';
 import { useEditPayload } from '@/hooks/use-edit-payload';
 import { ReportEditionsModal } from '@/components/report-editions-modal';
+import { ReportStandards } from '@/components/reports/report-standards';
 
 /**
  * Reports that render on the live site from a bespoke hardcoded page (not the
@@ -327,6 +328,7 @@ export default function ReportSectionsEditorPage(
 				onOpenPdfs={() => setPdfsOpen(true)}
 				onPreview={() => setPreviewOpen(true)}
 			/>
+			<ReportStandards key={pdfsOpen ? "pdfs-open" : "pdfs-closed"} reportId={reportId} onOpenPdfs={() => setPdfsOpen(true)} />
 
 			{isHardcoded && (
 				<div className="card" style={{ padding: '10px 12px', display: 'flex', gap: 10, alignItems: 'flex-start', borderLeft: '3px solid #b45309', background: 'color-mix(in srgb, #b45309 7%, var(--bg-1))' }}>

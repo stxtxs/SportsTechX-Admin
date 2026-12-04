@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import useSWR from 'swr';
+import useSWR, { mutate as revalidate } from 'swr';
 import { toast } from 'sonner';
 import { AlertTriangle, CheckCircle2, Loader2, Snowflake } from 'lucide-react';
 import { api } from '@/lib/api';
@@ -12,6 +12,7 @@ interface Standards {
 	frozen_at: string | null;
 	frozen_by_name: string | null;
 	frozen_datasets: number;
+	edited_datasets: number;
 	locked_parts: number;
 	pdf_free: boolean;
 	pdf_paid: boolean;
@@ -41,9 +42,10 @@ export function ReportStandards({ reportId, onOpenPdfs }: { reportId: string; on
 		if (wasFreezing.current && !data.freezing) {
 			if (data.freeze_error) toast.error(`The freeze failed: ${data.freeze_error}`);
 			else toast.success(`Figures frozen (${data.frozen_datasets.toLocaleString()} datasets saved)`);
+			void revalidate([`/api/admin/reports/${reportId}/datasets`]);
 		}
 		wasFreezing.current = data.freezing;
-	}, [data]);
+	}, [data, reportId]);
 	// Ticks once a second while freezing, for the elapsed time.
 	const [now, setNow] = useState(() => Date.now());
 	useEffect(() => {
@@ -56,12 +58,16 @@ export function ReportStandards({ reportId, onOpenPdfs }: { reportId: string; on
 
 	const freeze = async () => {
 		const again = !!data.frozen_at;
+		const edits = data.edited_datasets > 0
+			? ` ${data.edited_datasets} frozen figure${data.edited_datasets === 1 ? ' was' : 's were'} edited by hand: the refresh replaces ${data.edited_datasets === 1 ? 'it' : 'them'} with Atlas data. Download any you want to keep first (Data panel).`
+			: '';
 		if (!(await ask({
 			title: again ? 'Refresh the report’s figures?' : 'Freeze the report’s figures?',
 			message: again
-				? 'The report’s charts and lists will be recalculated from Atlas data as it is now, replacing the frozen copy. Readers see the new figures when it finishes (about a minute).'
+				? `The report’s charts and lists will be recalculated from Atlas data as it is now, replacing the frozen copy. Readers see the new figures when it finishes (about a minute).${edits}`
 				: 'The report’s charts and lists will be fixed to Atlas data as it is now. Later changes to deals, M&A, companies or investors won’t reach the report until you refresh it here. It takes about a minute.',
 			confirmLabel: again ? 'Refresh' : 'Freeze',
+			danger: again && data.edited_datasets > 0,
 		}))) return;
 		setStarting(true);
 		try {
@@ -89,7 +95,7 @@ export function ReportStandards({ reportId, onOpenPdfs }: { reportId: string; on
 				<div>
 					<strong>Figures:</strong>{' '}
 					{!data.live_sources ? 'fixed, saved with the report.'
-						: data.frozen_at ? `frozen on ${when(data.frozen_at)}${data.frozen_by_name ? ` by ${data.frozen_by_name}` : ''}. Atlas data changes don’t reach the report until you refresh.`
+						: data.frozen_at ? `frozen on ${when(data.frozen_at)}${data.frozen_by_name ? ` by ${data.frozen_by_name}` : ''}${data.edited_datasets ? `, ${data.edited_datasets} edited by hand since` : ''}. Atlas data changes don’t reach the report until you refresh; correct a single figure in the Data panel.`
 							: 'live (not frozen yet).'}
 					{' '}<strong>PDFs:</strong> free {data.pdf_free ? '✓' : '—'} · paid {data.pdf_paid ? '✓' : '—'}
 					{' '}<strong>Locked for Explore:</strong> {data.locked_parts}

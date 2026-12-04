@@ -9,6 +9,7 @@ import { useConfirm } from '@/components/confirm';
 
 interface Standards {
 	live_sources: boolean;
+	web: boolean;
 	frozen_at: string | null;
 	frozen_by_name: string | null;
 	frozen_datasets: number;
@@ -80,9 +81,16 @@ export function ReportStandards({ reportId, onOpenPdfs }: { reportId: string; on
 	const issues: string[] = [];
 	if (data.live_sources && !data.frozen_at && !busy) issues.push('Its figures are live: they change whenever Atlas data changes. Freeze them.');
 	if (data.freeze_error && !busy) issues.push(`The last freeze failed (${data.freeze_error}); nothing was changed. Try again.`);
-	if (!data.pdf_free) issues.push('No free PDF: Explore readers get no Download button.');
-	if (data.locked_parts > 0 && !data.pdf_paid) issues.push(`Explore readers lose ${data.locked_parts} part${data.locked_parts === 1 ? '' : 's'} on the web, but there is no paid PDF: Raise and Scout download the free one.`);
-	if (data.locked_parts === 0 && data.pdf_paid) issues.push('Nothing is locked on the web, yet there is a paid PDF: Explore readers see more online than in their PDF.');
+	// The PDFs follow the locks (usePdfMode): two when a part is locked, else one for everyone.
+	const pdfIssues: string[] = [];
+	if (data.web && data.locked_parts > 0) {
+		if (!data.pdf_free) pdfIssues.push('No free PDF: Explore readers get no Download button.');
+		if (!data.pdf_paid) pdfIssues.push(`Explore readers lose ${data.locked_parts} part${data.locked_parts === 1 ? '' : 's'} on the web, but there is no paid PDF: Raise and Scout get no Download button.`);
+	} else if (data.web) {
+		if (!data.pdf_free && !data.pdf_paid) pdfIssues.push('No PDF: readers get no Download button.');
+		if (data.pdf_free && data.pdf_paid) pdfIssues.push('Nothing is locked on the web, yet there are a free and a paid PDF: keep one (every reader gets it), or lock a part.');
+	} else if (!data.pdf_free) pdfIssues.push('No free PDF: Explore readers get no Download button.');
+	issues.push(...pdfIssues);
 	const ok = issues.length === 0;
 	const elapsed = data.freezing_since ? Math.max(0, Math.round((now - Date.parse(data.freezing_since)) / 1000)) : 0;
 
@@ -97,7 +105,7 @@ export function ReportStandards({ reportId, onOpenPdfs }: { reportId: string; on
 					{!data.live_sources ? 'fixed, saved with the report.'
 						: data.frozen_at ? `frozen on ${when(data.frozen_at)}${data.frozen_by_name ? ` by ${data.frozen_by_name}` : ''}${data.edited_datasets ? `, ${data.edited_datasets} edited by hand since` : ''}. Atlas data changes don’t reach the report until you refresh; correct a single figure in the Data panel.`
 							: 'live (not frozen yet).'}
-					{' '}<strong>PDFs:</strong> free {data.pdf_free ? '✓' : '—'} · paid {data.pdf_paid ? '✓' : '—'}
+					{' '}<strong>PDFs:</strong> {data.web && data.locked_parts === 0 ? (data.pdf_free || data.pdf_paid ? 'one for every reader ✓' : '—') : `free ${data.pdf_free ? '✓' : '—'} · paid ${data.pdf_paid ? '✓' : '—'}`}
 					{' '}<strong>Locked for Explore:</strong> {data.locked_parts}
 				</div>
 				{busy && (
@@ -108,7 +116,7 @@ export function ReportStandards({ reportId, onOpenPdfs }: { reportId: string; on
 				{issues.map((m) => <div key={m} style={{ color: '#b45309' }}>• {m}</div>)}
 			</div>
 			<div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
-				{(!data.pdf_free || (data.locked_parts > 0) !== data.pdf_paid) && <button className="btn ghost" onClick={onOpenPdfs}>PDFs</button>}
+				{pdfIssues.length > 0 && <button className="btn ghost" onClick={onOpenPdfs}>PDFs</button>}
 				{data.live_sources && (
 					<button className="btn ghost" disabled={busy} aria-busy={busy} onClick={() => void freeze()} title="Save the report’s charts and lists, computed from Atlas data as it is now (about a minute)">
 						{busy ? <Loader2 size={12} style={spin} /> : <Snowflake size={12} />} {busy ? 'Freezing…' : data.frozen_at ? 'Refresh figures' : 'Freeze figures'}

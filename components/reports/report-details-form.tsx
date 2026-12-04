@@ -107,9 +107,9 @@ export function ReportDetailsForm({
 				<textarea className="search-input" style={{ minHeight: 70, resize: 'vertical', padding: 8 }} value={description} onChange={(e) => setDescription(e.target.value)} />
 			</Field>
 
-			<label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
+			<label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }} title="Only one report is featured: ticking this un-features the one featured now.">
 				<input type="checkbox" checked={onDash} onChange={(e) => setOnDash(e.target.checked)} />
-				Feature on the dashboard
+				Featured (only one report at a time)
 			</label>
 			<label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }} title="Off: the report opens by its link (e.g. from another report) but isn't shown in the reports library.">
 				<input type="checkbox" checked={listed} onChange={(e) => setListed(e.target.checked)} />

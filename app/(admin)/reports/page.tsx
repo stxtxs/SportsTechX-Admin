@@ -16,7 +16,7 @@ import { useUrlState } from '@/hooks/use-url-state';
 import { YearSelect } from '@/components/year-select';
 import { ImageInput } from '@/components/image-input';
 import { ReportPdfInput } from '@/components/report-pdf-input';
-import { ReportEditionsModal } from '@/components/report-editions-modal';
+import { ReportEditionsModal, usePdfMode } from '@/components/report-editions-modal';
 import { confirmDelete } from '@/lib/delete-impact';
 import { useEditPayload } from '@/hooks/use-edit-payload';
 import { useTableColumns } from '@/hooks/use-table-columns';
@@ -388,6 +388,9 @@ function EditReportForm({ id, initial, onClose, onSaved }: { id: string; initial
 	const editions = useSWR<PdfEdition[]>([`/api/admin/reports/${id}/versions`], { revalidateOnFocus: false });
 	const paid = editions.data?.find((e) => e.language_code === 'en' && (e.access_tier === 'raise' || e.access_tier === 'scout'));
 	const [paidPdf, setPaidPdf] = useState<string | null>(null); // null: untouched
+	// Nothing locked on the web: one PDF for everyone, so no paid field (unless an old one is still there to clear).
+	const mode = usePdfMode(id);
+	const showPaid = mode !== 'one' || !!paid?.pdf_url;
 	const submit = async () => {
 		setPending(true);
 		try {
@@ -445,13 +448,22 @@ function EditReportForm({ id, initial, onClose, onSaved }: { id: string; initial
 				</div>
 				<input className="search-input" placeholder="Drive link" value={f.drive_link} onChange={(e) => set('drive_link', e.target.value)} />
 				<input className="search-input" placeholder="Topic tags, comma separated (e.g. Europe, Funding, Venues)" value={f.tags} onChange={(e) => set('tags', e.target.value)} />
-				<div><div className="co-stat-label" style={{ marginBottom: 4 }}>Free PDF · what Explore readers download</div><ReportPdfInput value={f.pdf_url} onChange={(u) => set('pdf_url', u)} downloadName={f.slug || f.title} /></div>
 				<div>
-					<div className="co-stat-label" style={{ marginBottom: 4 }}>Paid PDF · what Raise &amp; Scout download (none: they get the free one)</div>
+					<div className="co-stat-label" style={{ marginBottom: 4 }}>
+						{mode === 'one' ? 'PDF · every reader downloads this one (nothing on the web is locked)' : mode === 'two' ? 'Free PDF · Explore readers (without the locked parts)' : 'Free PDF · what Explore readers download'}
+					</div>
+					<ReportPdfInput value={f.pdf_url} onChange={(u) => set('pdf_url', u)} downloadName={f.slug || f.title} />
+				</div>
+				{showPaid && <div>
+					<div className="co-stat-label" style={{ marginBottom: 4, color: mode === 'one' ? '#b45309' : undefined }}>
+						{mode === 'one' ? 'Paid PDF · not needed: nothing is locked, so keep one PDF and clear this one'
+							: mode === 'two' ? 'Paid PDF · Raise & Scout (the whole report). None: they get no Download button'
+								: 'Paid PDF · what Raise & Scout download (none: they get the free one)'}
+					</div>
 					{editions.isLoading ? <Loading msg="Loading PDFs…" /> : (
 						<ReportPdfInput value={paidPdf ?? paid?.pdf_url ?? ''} onChange={(u) => setPaidPdf(u)} downloadName={`${f.slug || f.title}-paid`} />
 					)}
-				</div>
+				</div>}
 				<div><div className="co-stat-label" style={{ marginBottom: 4 }}>Cover image</div><ImageInput value={f.cover_url} onChange={(u) => set('cover_url', u)} pathPrefix="reports/covers" /></div>
 				<textarea className="search-input" placeholder="Description" value={f.description} onChange={(e) => set('description', e.target.value)} style={{ minHeight: 70, resize: 'vertical' }} />
 				<textarea className="search-input" placeholder="Summary points (one per line)" value={f.summary_points} onChange={(e) => set('summary_points', e.target.value)} style={{ minHeight: 60, resize: 'vertical' }} />

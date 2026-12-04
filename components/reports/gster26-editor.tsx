@@ -233,7 +233,7 @@ const ORDER_LABELS: Record<string, Record<string, string>> = {
 		data: 'Data in Full', trends: 'Trends', unicorns: 'Unicorns', peakConf: 'PEAKCONF feature', gpBullhound: 'GP Bullhound feature', ecomap: 'Ecosystem map',
 		// Lockable blocks inside the parts (Locked for Explore).
 		trendExtras: 'Trends · Raise / Scout extras', dealSizeBands: 'Data · By Round Size chart', subSectorSnapshot: 'Data · Inside the Sectors chart',
-		topFunded11to20: 'Data · Most funded companies 11–20', notableMa11to20: 'Data · Largest acquisitions 11–20', unicornDetail: 'Unicorns · joined, left, on the cusp, other valuations',
+		topFunded11to20: 'Data · Most funded companies 11–20', notableMa11to20: 'Data · Largest acquisitions 11–20', unicornRank11plus: 'Unicorns · ranking 11 onward (Explore sees the top 10)', unicornDetail: 'Unicorns · joined, left, on the cusp, other valuations',
 	},
 	benchmark26: { 'why-now': 'Why now', 'deal-sourcing-reality': 'Deal sources', 'sourcing-process': 'Process', 'outbound-and-tools': 'Outbound', closing: 'Implications', method: 'Method' },
 };
@@ -256,7 +256,7 @@ const BLOCK_OF: Record<string, Record<string, string>> = {
 
 /** Lockable blocks that sit inside a page block (VC report): inner block → the page block that shows it. */
 const INNER_BLOCK_OF: Record<string, Record<string, string>> = {
-	gstvcr26: { trendExtras: 'trends', dealSizeBands: 'data', subSectorSnapshot: 'data', topFunded11to20: 'data', notableMa11to20: 'data', unicornDetail: 'unicorns' },
+	gstvcr26: { trendExtras: 'trends', dealSizeBands: 'data', subSectorSnapshot: 'data', topFunded11to20: 'data', notableMa11to20: 'data', unicornRank11plus: 'unicorns', unicornDetail: 'unicorns' },
 };
 
 type Part = (typeof GSTER26_PARTS)[number];

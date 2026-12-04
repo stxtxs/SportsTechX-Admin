@@ -254,6 +254,11 @@ const BLOCK_OF: Record<string, Record<string, string>> = {
 	methodology: { note: '' },
 };
 
+/** Lockable blocks that sit inside a page block (VC report): inner block → the page block that shows it. */
+const INNER_BLOCK_OF: Record<string, Record<string, string>> = {
+	gstvcr26: { trendExtras: 'trends', dealSizeBands: 'data', subSectorSnapshot: 'data', topFunded11to20: 'data', notableMa11to20: 'data', unicornDetail: 'unicorns' },
+};
+
 type Part = (typeof GSTER26_PARTS)[number];
 
 function PartsList({ slug, parts, order, locked, lockable, partId, meta, labelOf, onSelect, onReorder, onToggleLock }: {
@@ -290,7 +295,8 @@ function PartsList({ slug, parts, order, locked, lockable, partId, meta, labelOf
 				<SortableContext items={order} strategy={verticalListSortingStrategy}>
 					{order.map((b) => (
 						<BlockRow key={b} id={b} label={labelOf(b)} parts={partsOf(b)} partId={partId} meta={meta}
-							canLock={lockable.includes(b)} locked={locked.includes(b)} onSelect={onSelect} onToggleLock={() => onToggleLock(b)} />
+							canLock={lockable.includes(b)} locked={locked.includes(b)} onSelect={onSelect} onToggleLock={() => onToggleLock(b)}
+							innerLocked={locked.filter((x) => INNER_BLOCK_OF[slug]?.[x] === b).map(labelOf)} />
 					))}
 				</SortableContext>
 			</DndContext>
@@ -299,9 +305,11 @@ function PartsList({ slug, parts, order, locked, lockable, partId, meta, labelOf
 	);
 }
 
-function BlockRow({ id, label, parts, partId, meta, canLock, locked, onSelect, onToggleLock }: {
+function BlockRow({ id, label, parts, partId, meta, canLock, locked, onSelect, onToggleLock, innerLocked }: {
 	id: string; label: string; parts: Part[]; partId: string; meta: (p: Part) => string;
 	canLock: boolean; locked: boolean; onSelect: (id: string) => void; onToggleLock: () => void;
+	/** Labels of the locked pieces inside this block (set in "Locked for Explore"). */
+	innerLocked: string[];
 }) {
 	const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
 	const single = parts.length === 1 ? parts[0]! : null;
@@ -318,6 +326,11 @@ function BlockRow({ id, label, parts, partId, meta, canLock, locked, onSelect, o
 						title={locked ? 'Paid: Explore readers see only the heading and “Unlocked with Raise or Scout”. Click to open it to everyone.' : 'Open to every reader. Click to lock it for Raise and Scout.'}>
 						{locked ? <Lock size={11} /> : <Unlock size={11} />}{locked ? 'Paid' : 'Everyone'}
 					</button>
+				)}
+				{innerLocked.length > 0 && (
+					<span className="g26-lock is-on" style={{ cursor: 'default' }} title={`Paid for Explore (change under “Locked for Explore”): ${innerLocked.join(', ')}`}>
+						<Lock size={11} />{innerLocked.length} locked
+					</span>
 				)}
 			</div>
 			{!single && parts.map((p) => (
